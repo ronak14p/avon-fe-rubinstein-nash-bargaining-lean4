@@ -1,0 +1,14 @@
+name = "bargaining"
+defaultTargets = ["Papers"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Papers"
+srcDir = "papers/lean"

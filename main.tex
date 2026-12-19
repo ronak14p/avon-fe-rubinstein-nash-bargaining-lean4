@@ -1,0 +1,601 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.07in,top=1.02in,bottom=1.05in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,tikz,fancyhdr,microtype}
+\usepackage[colorlinks=true,urlcolor=tealblue,linkcolor=tealblue]{hyperref}
+\definecolor{tealblue}{HTML}{006B73}
+\definecolor{rust}{HTML}{B24B20}
+\definecolor{ink}{HTML}{182D43}
+\definecolor{gridline}{HTML}{D5DFE4}
+\hypersetup{pdftitle={Bargaining under two clocks},pdfsubject={Alternating offers, deadlines and Nash bargaining}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{tealblue} BARGAINING UNDER TWO CLOCKS}
+\fancyhead[R]{\small\sffamily\color{ink} Economic theory}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink} Alternating offers \enspace / \enspace Nash bargaining}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{8pt}\setlength{\belowdisplayskip}{8pt}
+\renewcommand{\arraystretch}{1.23}
+\newcommand{\topic}[2]{\clearpage\section{#2}\vspace{-3pt}{\small\sffamily\color{tealblue}#1}\par\smallskip}
+\newcommand{\head}[1]{\par\smallskip{\bfseries\color{ink} #1}\enspace}
+\newcommand{\result}[1]{\par\smallskip{\bfseries\color{tealblue} #1}\enspace}
+\newcommand{\lean}[1]{\par\vfill\hrule height .25pt\smallskip{\footnotesize\sffamily\color{tealblue} Lean declarations\quad\texttt{#1}}\par}
+\newcommand{\Q}{\hfill$\square$}
+\newcommand{\bx}{x^\star}
+\newcommand{\dd}{\Delta}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ttt}[1]{\texttt{#1}}
+\begin{document}\color{ink}
+\thispagestyle{empty}
+{\sffamily\bfseries\small\color{tealblue} ECONOMIC THEORY \quad / \quad FORMAL METHODS}
+\vspace{16pt}
+
+{\fontsize{27}{33}\selectfont\bfseries Bargaining under two clocks\par}
+{\Large\color{tealblue} Deadlines, proposal order and the Nash limit\par}
+\vspace{11pt}\hrule\vspace{7pt}
+\head{Abstract}
+A negotiator who moves first benefits from the delay before the next offer.
+A negotiator who moves last benefits from the deadline. These advantages can
+reinforce or offset each other. We give a necessary and sufficient test for
+both adjacent deadline parities to approximate the same Nash allocation.
+We prove a uniformly sharp bound on the first mover's premium. A separate
+capped recursion identifies the first deadline at which a responder's
+outside option binds. The proofs connect the
+axiomatic solution on compact convex gain sets to strategically optimal play
+at every history of an alternating-offers game. They are checked in Lean 4.
+
+\head{The two clocks}
+Let $u,v>0$ denote the players' discount rates. Offers arrive $\dd>0$ time
+units apart. Write $a=e^{-u\dd}$, $b=e^{-v\dd}$ and $q=ab$.
+The first player's indefinite-horizon share and weighted Nash benchmark are
+\[
+ \bx=\frac{1-b}{1-q},\qquad p=\frac{v}{u+v}.
+\]
+Two numbers describe the cost of replacing a strategic model with this
+benchmark. The first, $G=\bx-p$, satisfies
+\[
+ 0\le G\le (1-p)(1-b)\le K\dd,\qquad K=\frac{uv}{u+v}.
+\]
+The second, $q^n$, measures the effect of adding one offer after $2n$
+rounds. For tolerance $\varepsilon$, both adjacent horizons are accurate
+exactly when
+\[
+ q^n\bx\le\varepsilon+G,\qquad q^n(1-\bx)\le\varepsilon-G .
+\]
+The asymmetric signs matter. A deadline can hide a sizable first-mover
+premium in a single observation. An extra offer exposes it.
+
+\head{Contribution and scope}
+Nash's characterization, Rubinstein's stationary division and the
+time-preference limit are classical. Our quantitative targets are the
+uniform constant, the joint tolerance test and the clipped deadline
+recursion. We claim no priority for the underlying equilibrium formulas.
+The strategic model has a divisible unit pie, complete information and
+pure strategies. Exit is available to a responder. Disagreement after
+endless delay pays zero.
+\vfill
+{\small\sffamily\color{tealblue} JEL C72, C78 \quad Mathematics subject classification 91A10, 91A18}
+
+\topic{Nash (1950), pp. 158--159}{A choice rule for gains}
+Subtract each player's utility at disagreement. An agreement now gives
+a vector $z=(z_1,z_2)$ in a set $S\subset\R^2$. We require compactness,
+convexity, $0\in S$ and the existence of a vector with both coordinates
+strictly positive. Some feasible vectors may have negative coordinates.
+Only the optimization problem is restricted to $S_+=S\cap\R^2_+$.
+
+A choice rule returns one point $f(S)\in S$ on every such domain. Define
+$D_{a,b}z=(z_1/a,z_2/b)$ for $a,b>0$. Our four requirements are as follows.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Requirement & Test on admissible domains\\\midrule
+Weak Pareto efficiency & No $z\in S$ satisfies both $z_1>f(S)_1$ and $z_2>f(S)_2$.\\
+Symmetry & If swapping coordinates preserves membership, the chosen coordinates coincide.\\
+Scale invariance & $f(D_{a,b}S)=D_{a,b}f(S)$.\\
+Independence & If $T\subseteq S$ contains $f(S)$, then $f(T)=f(S)$.\\
+\bottomrule
+\end{tabularx}
+
+Positive affine changes in utility act by positive scaling on gains because
+the translation also applies at disagreement. Symmetry concerns a symmetric
+problem. The rule need not assign equal gains on an asymmetric set.
+
+\result{Theorem 1}
+On this domain exactly one choice rule, up to its values outside the domain,
+satisfies the four requirements. It selects
+\[
+ N(S)=\underset{z\in S_+}{\arg\max}\ z_1z_2.
+\]
+The maximizer is unique and has strictly positive coordinates. Individual
+rationality of the rule is a conclusion.
+
+\head{Existence of a product optimum}
+$S_+$ is a nonempty closed subset of a compact set. The product is continuous
+and positive at some feasible point. Hence its maximum is positive, which
+excludes either axis. If $x$ maximizes the product, its rescaling by
+$D_{x_1,x_2}$ yields an admissible set $U$ with $(1,1)$ optimal. All
+products are divided by the same strictly positive number.
+
+The next step must control even points outside $U_+$. For example, one
+cannot take all products on a set containing $(-5,-5)$ and $(1,1)$ as
+a measure of mutual gain. A negative pair can have the larger product.
+\lean{Domain, Wins, Axioms, optimum, gains, rescale, scaledWin}
+
+\topic{Support, uniqueness and asymmetric weights}{Why the axioms determine the product}
+\head{Support}
+Every $z\in U$ satisfies $z_1+z_2\le2$. Suppose the sum exceeded two.
+For $0<t<1$ the point $(1-t)(1,1)+tz$ is feasible by convexity. Its
+coordinates stay positive for all sufficiently small $t$, and its product
+minus one is
+\[
+ t\big[z_1+z_2-2+t(1-z_1)(1-z_2)\big].
+\]
+The bracket is strictly positive at zero. Continuity therefore gives a
+strict improvement in $U_+$, a contradiction. This argument does not
+assume that the frontier is differentiable or that utility is disposable.
+
+\head{Uniqueness and identification}
+If another nonnegative point achieves product one, its sum is at least two
+with equality only at $(1,1)$. Support forces equality. Compactness supplies
+a common lower bound $\ell\le0$ for both coordinates of $U$. Enclose $U$ in
+\[
+ B_\ell=\{z:z_1,z_2\ge\ell,\ z_1+z_2\le2\}.
+\]
+This symmetric triangle is compact since both coordinates are bounded
+above by $2-\ell$. It contains the disagreement point and $(1,1)$.
+Symmetry puts $f(B_\ell)$ on the diagonal. Feasibility bounds each
+coordinate by one. If the common value were smaller, $(1,1)$ would
+strictly improve both gains, violating weak Pareto efficiency. Independence
+therefore gives $f(U)=(1,1)$. Undoing the change of units yields $f(S)=x$.
+
+Conversely, a strict improvement in both positive gains would strictly
+increase the product, contradicting optimality. Swapping
+coordinates on a symmetric set, changing units, or restricting the set
+while retaining the maximizer preserves optimality in each case. Uniqueness
+again gives the required equalities. Choosing a maximizer on each admissible
+domain supplies a rule.\Q
+
+\result{Proposition 2}
+For $0<p<1$, the unique maximizer of $x^p(1-x)^{1-p}$ on $[0,1]$ is $p$.
+Divide by $p^p(1-p)^{1-p}$. The resulting weighted geometric mean of
+$x/p$ and $(1-x)/(1-p)$ is bounded by their weighted arithmetic mean,
+which equals one. Equality requires equal ratios, hence $x=p$.\Q
+
+This extension concerns a transferable unit surplus. The unequal weight
+comes from the dynamic model below. It cannot follow from equal treatment
+of the players in a symmetric problem.
+\lean{tangent, uniqueWin, nash1950, productAxioms, existsRule, asymmetric}
+
+\topic{Complete information, deterministic actions and discounted payoffs}{Strategies at all histories}
+Player $i$ proposes a split by naming the responder's share $z\in[0,1]$.
+Write $j$ for the other player. A history $h$ records previous rejected
+offers, most recent first. Acceptance ends the game with payoffs
+$(1-z,z)$ in proposer--responder order. Rejection switches the proposer
+and prepends $z$ to the history. A responder may also quit with payoff
+$c_j\in[0,1)$, leaving the proposer zero. Set $c_1=c_2=0$ for the baseline.
+This adds a dominated exit at equilibrium, as shown below.
+
+Write $d_1=a$, $d_2=b$, with $0<a,b<1$. A profile specifies the offer,
+the reply at every possible offer, and values $P_i(h),R_i(h)$ in current
+units. Values are nonnegative and sum to at most one. At an offer the
+possible payoffs are
+\[
+\begin{array}{lcc}
+\toprule
+ \text{Response}&\text{Proposer}&\text{Responder}\\\midrule
+ \text{Accept}&1-z&z\\
+ \text{Quit}&0&c_j\\
+ \text{Wait}&d_i R_j(z::h)& d_j P_j(z::h)\\
+\bottomrule
+\end{array}
+\]
+The last row uses different role indices and discount factors. A player
+who proposes now will respond in the next period.
+
+\head{Equilibrium certificate}
+At every history the two values must equal the payoffs from the prescribed
+offer and reply. At every offer, including those never proposed, the reply
+must maximize the responder's payoff. Every alternative offer evaluated
+against its prescribed reply must give the proposer at most $P_i(h)$.
+This is the predicate \ttt{SPE}. It imposes neither stationarity nor a
+tie-breaking convention.
+
+\head{From local to arbitrary deviations}
+The inductive relation \ttt{Deviation} records the payoff of a unilateral
+change. When proposing, the deviator can choose any offer. When responding,
+the deviator can accept, quit or wait. After waiting, the deviator changes
+role. A terminal choice is bounded by the local optimality conditions.
+Inductively multiply the successor bound by the deviator's positive discount
+and use optimality at the current node. Endless delay gives zero and the
+same bound. The response comparison after an arbitrary offer follows by
+the same successor bound and the response condition. No limit of finite
+strategy profiles is assumed.
+\lean{Profile, SPE, Deviation, noDeviation, noResponseDeviation}
+
+\topic{Rubinstein (1982), Conclusion 2, p. 108}{The supremum and infimum argument}
+\result{Theorem 3}
+For zero exit payoffs there is exactly one pure equilibrium profile. In every
+subgame the proposer offers the responder's discounted continuation value,
+and agreement is immediate. Starting with player one, the division is
+$(\bx,1-\bx)$ with $\bx=(1-b)/(1-ab)$.
+
+\head{A bound that does not presuppose a common value}
+Fix an equilibrium. Take the infimum $L_i$ and supremum $H_i$ of $P_i(h)$
+over all finite histories with current proposer $i$. The set of histories
+is nonempty and the values are in $[0,1]$. Following the argument of Shaked
+and Sutton (1984), define a decreasing map
+\[
+ F_i(w)=1-\max\{c_j,d_jw\}.
+\]
+At the prescribed offer the responder can secure both $c_j$ and at least
+$d_j L_j$ by choosing the better action. The resource constraint gives
+the upper bound below. For the lower bound, any offer strictly above
+$k=\max\{c_j,d_jH_j\}$ must be accepted. If $P_i(h)<1-k$, the midpoint
+between $k$ and $1-P_i(h)$ gives a profitable offer. Thus
+\[
+ F_i(H_j)\le L_i\le H_i\le F_i(L_j).
+\]
+No maximizing history is needed. The strict deviation handles an arbitrary
+reply at indifference.
+
+\head{Contraction}
+Taking differences and using that a maximum with a constant is
+one-Lipschitz gives
+\[
+ 0\le H_i-L_i\le d_j(H_j-L_j)\le ab(H_i-L_i).
+\]
+Since $ab<1$, each spread is zero. The common proposer values $V_i$
+satisfy $V_i=F_i(V_j)$. The responder's lower bound and feasibility force
+$R_i(h)=1-V_i$. These payoffs sum to one. Quitting pays a total strictly
+below one, and a delayed settlement yields at most $\max(a,b)<1$ today.
+The prescribed offer must therefore be accepted immediately.
+
+When both floors vanish, $V_1=1-bV_2$ and $V_2=1-aV_1$. Solving gives
+$V_1=\bx$ and $V_2=(1-a)/(1-ab)$. The equations came from the spread
+argument. They were not imposed on histories.
+\lean{extremes, reservation, sandwich, spread, collapse, fixed, immediate}
+
+\topic{An option exercised on rejection}{Implementation and the exit threshold}
+\result{Theorem 4}
+Let $c_1=0$, $c_2=c\in[0,1)$ and $C=1-c$. An equilibrium exists.
+All equilibria agree immediately with proposer values
+\[
+ X=\min(C,\bx),\qquad Y=1-aX.
+\]
+Player two's share when responding is $\max(c,1-\bx)$. When $c=1-\bx$
+the option is exactly matched and the allocation is unchanged.
+
+\head{Proof}
+The two equations from the preceding section reduce to
+\[
+ X=\min\{C,1-b+abX\},\qquad Y=1-aX.
+\]
+The affine branch crosses the diagonal once, at $\bx$. If $C\le\bx$,
+the branch evaluated at $C$ is at least $C$ and the cap determines the
+fixed point. If $C\ge\bx$, the affine fixed point survives. The slopes
+and the preceding case distinction exclude a second solution.
+
+For existence let either proposer offer $1-V_i$, where $V_1=X,V_2=Y$.
+Accept any offer of at least that amount. Otherwise wait when continuation
+is weakly better than exit and quit in the remaining case. The reservation
+equations make every reply optimal. Offers that are accepted leave at most
+$V_i$. An offer that induces exit pays zero. Waiting would pay respectively
+\[
+ a(1-Y)=a^2X\le X,\qquad b(1-X)\le1-X\le Y.
+\]
+The strategy thus satisfies every deviation inequality.\Q
+
+\head{Completion of Theorem 3}
+Both baseline continuation values are positive. Below the cutoff, waiting
+strictly beats both acceptance and a zero exit. Above it, acceptance strictly
+dominates. At the cutoff itself the offer coincides with the offer made in
+that subgame, already proved to be accepted. Hence the entire profile,
+including every off-path reply, is unique. With a positive exit floor,
+ties between waiting and quitting can remain off path.
+
+\head{Why an outside option differs from disagreement}
+For $a=b=4/5$, the responder receives $4/9$ even if $c=1/3$.
+Putting the same $1/3$ into a symmetric Nash disagreement vector $(0,1/3)$
+would award the responder $2/3$. A right to walk away is valuable only
+when exercising it is credible relative to waiting.
+\lean{implement, existsSPE, rubinstein, noExit, outsideOption, allReplies, uniqueSPE}
+
+\topic{Backward induction with zero terminal payoffs}{What one more round is worth}
+Let $D_T(a,b)$ denote player one's share as proposer with $T$ offers
+remaining, including the current offer. Here both exit floors vanish.
+Set $D_0=0$. At a decision with one period of continuation, write $k$
+for the responder's discounted continuation payoff.
+
+\head{Stage argument}
+The responder can secure $k$, and every offer strictly above $k$ is
+accepted. If the proposer receives less than $1-k$, an intermediate offer
+is profitable. The two lower bounds sum to one. Delay or expiration would
+pay strictly less in total, forcing immediate division $(1-k,k)$.
+The action that offers exactly $k$ and accepts at indifference realizes
+these payoffs. This includes the last offer, at which $k=0$.
+
+Inductively the next proposer has the same value after every rejected
+offer, even when history-dependent continuations were allowed. Interchanging
+the roles at each rejection gives
+\[
+ D_{T+1}(a,b)=1-bD_T(b,a),\qquad
+ D_{T+2}(a,b)=1-b+qD_T(a,b).
+\]
+The formal predicate \ttt{Deadline} records necessary payoff and strict
+deviation inequalities directly. It need not store the full finite
+strategy tree. The library proves existence of such payoffs and uniqueness
+of the induced division for each positive horizon.
+
+\result{Theorem 5}
+For each integer $n\ge0$,
+\[
+ \begin{aligned}
+ E_n:=D_{2n}&=(1-q^n)\bx,\\
+ O_n:=D_{2n+1}&=\bx+q^n(1-\bx),\\
+ O_n-E_n&=q^n .
+ \end{aligned}
+\]
+Subtracting $\bx$ from the two-step recursion multiplies the difference
+by $q$. The starting values are zero and one. This proves all three
+identities. Since $0<q<1$, the absolute error at any horizon is bounded
+by $q^{\lfloor T/2\rfloor}$ and tends to zero.\Q
+
+The quantity $q^n$ has two interpretations. It measures sensitivity to
+the identity of the final proposer and it is the width of an exact bracket
+for $\bx$. Its magnitude is independent of the relative discount rates
+once their product is fixed. The location of the bracket still depends
+on that division of impatience.
+\lean{backward, deadlineValue, deadlineExists, parity, deadlineWidth, deadlineLimit}
+
+\topic{A closed form for the clipped recursion}{The first deadline at which exit matters}
+Reinstate the responder floor $c$ for player two. At a player-one node
+the continuation must now be compared with $c$. A player-two proposal
+still reserves only the discounted continuation for player one.
+For a starting allocation $s\in[0,C]$ define
+\[
+ B_0(s)=s,\qquad B_{n+1}(s)=\min\{C,1-b+q B_n(s)\}.
+\]
+The even and odd seeds are $0$ and $C$, respectively. Proposition 6
+concerns the separate recursions \ttt{withExit} and \ttt{capped}.
+Lean proves their equivalence by parity. The finite-game predicate
+\ttt{Deadline} covers only the case without exit.
+
+\result{Proposition 6}
+For all $n\ge0$ the clipped path satisfies
+\[
+ B_n(s)=\min\{C,\bx+q^n(s-\bx)\}.
+\]
+If $C\ge\bx$, the unconstrained path stays between $s$ and $\bx$.
+If $C<\bx$, once a step reaches the cap, every subsequent step stays
+there because $1-b+qC\ge C$. Induction gives the claim in both cases.
+For an even deadline the exact binding test is
+\[
+ B_n(0)=C\quad\Longleftrightarrow\quad q^n\bx\le\bx-C .
+\]
+In particular, at $C=\bx>0$ the even sequence never attains the cap
+at a finite date. With $C<\bx$ the odd sequence starts and stays there.\Q
+
+\begin{center}\input{deadlines.tex}\end{center}
+{\small\textbf{Figure 1.} At $a=9/10$, $b=4/5$, $\bx=5/7$.
+The \textcolor{tealblue}{even} and \textcolor{rust}{odd} shares bracket the
+limit. The dashed line shows the even share with $c=2/5$. It separates
+from the even path at $n=6$, the first integer with $(18/25)^n\le4/25$.
+Lines connect integer observations.}
+\lean{exitParity, clipStep, cappedFormula, firstBinding}
+
+\topic{Binmore, Rubinstein and Wolinsky (1986), Proposition 4, p. 183}{The patience limit with a finite error bound}
+Let $u,v>0$ and $\dd>0$ as on the opening page. We return to zero exit
+payoffs. For the time-preference model with linear gains, the weight
+$p=v/(u+v)$ puts more weight on the more patient negotiator.
+
+\result{Theorem 7}
+For every positive spacing,
+\[
+ 0\le G=\bx-p\le (1-p)(1-e^{-v\dd})
+             \le \frac{uv}{u+v}\dd .
+\]
+Consequently any selection of first-player equilibrium payoffs tends to
+$p$ as $\dd\downarrow0$. Proposition 2 identifies this limit as the
+unique weighted Nash division.
+
+\head{Proof}
+Write $s=(u+v)\dd$. The convexity of the exponential function gives the
+chord inequality
+\[
+ e^{-ps}\le (1-p)+pe^{-s}.
+\]
+Subtract from one and divide by $1-e^{-s}>0$. The result is $\bx\ge p$.
+Now let $Y=(1-a)/(1-ab)$ be player two's share as proposer. Interchanging
+rates gives $Y\ge1-p$. Since $\bx=1-bY$, we obtain
+\[
+ \bx-p=1-p-bY\le(1-p)(1-b).
+\]
+Finally $e^{-v\dd}\ge1-v\dd$. The claimed convergence follows by squeezing
+the error through positive spacings. The formula at $\dd=0$ itself has
+a zero denominator and plays no role.\Q
+
+\head{Order versus benchmark}
+The premium above the Nash share differs from the effect of changing who
+makes the first proposal. If player two goes first, player one's share
+is $1-Y$. Its shortfall from $p$ is bounded by the same $K\dd$, by the
+rate-swapped result. In particular
+\[
+  1-Y\le p\le\bx,\qquad \bx-(1-Y)\le2K\dd.
+\]
+Thus observing which player moves first matters even when the time
+between offers is short. The two comparisons answer different questions.
+For identical rates $u=v$ one has $\bx=1/(1+a)$ and $Y=\bx$.
+Here the order effect is exactly twice the premium at every spacing.
+
+The theorem uses the time-preference specialization. Bargaining with an
+exogenous risk of breakdown requires its own payoff model.
+\lean{lowerShare, dual, intervalBound, patience, nashLimit, orderGap, strategicLimit}
+
+\topic{Uniformity over rates and meeting intervals}{Why the coefficient cannot be reduced}
+\result{Theorem 8}
+The supremum of $G/(K\dd)$ over positive $u,v,\dd$ equals one. Equivalently,
+for each $0<\varepsilon<1$ there are rates giving $G>(1-\varepsilon)K$
+at unit spacing.
+
+\head{Construction}
+Put $h=\varepsilon/2$, $u=1/h$, $v=h$, $\dd=1$. Then $p=h^2/(1+h^2)<h^2$
+and $K\le h$. The elementary inequality $e^h\ge1+h$ implies
+\[
+ \bx\ge1-e^{-h}\ge \frac{h}{1+h}\ge h(1-h).
+\]
+Hence $G>h-2h^2=(1-\varepsilon)h\ge(1-\varepsilon)K$.
+Theorem 7 supplies the upper bound.\Q
+
+The construction varies the two rates together. It does not assert that
+the slope at zero for a fixed pair equals $K$. For example, with equal
+rates and $\dd=1$ the premium tends to zero when the rates tend to zero.
+For interpreting the bound, the ratio of that premium to the bound is
+more informative than either quantity alone.
+
+\begin{center}\input{rates.tex}\end{center}
+{\small\textbf{Figure 2.} Normalized premium $G/(K\dd)$ for
+\textcolor{tealblue}{$(u,v)=(1,1)$}, \textcolor{rust}{$(4,1)$} and
+dashed $(1,4)$. Each line joins 81 certified grid values. The interval
+starts at $0.025$ and stays strictly positive.}
+
+\head{Numerical witness}
+At $\varepsilon=1/32$ the construction gives $(u,v)=(64,1/64)$ and
+a normalized premium of $0.97685$ rounded to five decimal places.
+The exact rational enclosures used to obtain this value are independent
+of the symbolic sharpness proof.
+\lean{expLower, sharp}
+
+\topic{A necessary and sufficient joint test}{When a deadline conceals the premium}
+\result{Theorem 9}
+For any real tolerance $\varepsilon$ and any $n\ge0$ the two errors
+$|E_n-p|$ and $|O_n-p|$ are both at most $\varepsilon$ if and only if
+\[
+ \boxed{\quad q^n\bx\le\varepsilon+G\quad\text{and}\quad
+ q^n(1-\bx)\le\varepsilon-G.\quad}
+\]
+Indeed, $E_n\le O_n$, so it suffices and is necessary to check the lower
+endpoint against $p-\varepsilon$ and the upper endpoint against
+$p+\varepsilon$. Substituting the parity identities proves the test.\Q
+
+\head{Planning a horizon}
+No finite pair passes when $\varepsilon\le G$, since $q^n(1-\bx)$ is
+strictly positive. Above that threshold one can test successive powers
+of $q$ against the two budgets. As $\dd$ shrinks, the premium decreases
+in the sense of the uniform bound, but a fixed number of rounds gives
+$q^n=e^{-(u+v)n\dd}$ close to one. An approximation based on a fixed
+deadline can therefore fail even for highly frequent offers.
+
+\head{A cancellation example}
+Take equal rates and $a=b=4/5$, so $p=1/2$, $\bx=5/9$, and $G=1/18$.
+The even share crosses the benchmark as $n$ grows. The table reports
+the two endpoints and absolute errors rounded to four places.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Pairs $n$ & $E_n$ & $O_n$ & $|E_n-p|$ & $|O_n-p|$\\
+\midrule
+\csname @@input\endcsname example.tex 
+\bottomrule
+\end{tabular}
+\end{center}
+At five pairs the even deadline almost exactly matches the benchmark.
+Adding pairs beyond the crossing can increase the even error while
+reducing the odd error. Reporting only the closer endpoint would hide
+this sensitivity. The joint test has no such ambiguity.
+
+The same algebra explains why discounting and truncation cannot be
+treated as interchangeable adjustments. The premium shifts both
+endpoints in the same direction relative to $p$. The deadline moves
+them in opposite directions relative to $\bx$.
+\lean{jointTest, parity, deadlineWidth}
+
+\topic{Scope of the mathematical claims}{Assumption record}
+The tables separate the domain, the solution concept and the restrictions
+used by the quantitative results. The accompanying theorem inventory
+prints every Lean signature. The paper-specific records expand the fields
+that are bundled in the signatures.
+
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}
+\toprule
+Assumption & Role and limitation\\\midrule
+Compact gain set & Ensures existence and a finite lower bound for the enclosing triangle. Coordinates may be negative.\\
+Convexity & Makes the improving segment in the support proof feasible. No differentiable frontier is required.\\
+Disagreement & Centered at zero and feasible. A point with both gains strictly positive permits normalization.\\
+Choice rule & Feasibility, weak Pareto efficiency, symmetry, independent positive scales and independence under contraction.\\
+Unequal weights & A separate problem on $[0,1]$ with $0<p<1$. No claim of an asymmetric axiomatization on arbitrary sets.\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}
+\toprule
+Strategic input & Role and limitation\\\midrule
+Information & Public histories, deterministic strategies, perfect observation and a continuous unit pie.\\
+Discounts & Each factor strictly between zero and one. Strict loss from delay is used for immediate agreement.\\
+Continuation & Nonnegative bounded values, resource feasibility, action consistency and sequential optimality.\\
+Exit & Each responder may quit. Only player two has a potentially positive floor in the existence and threshold results. The other party receives zero on exit.\\
+Deadline & Zero terminal payoffs. Positive-horizon values use stage inequalities. The capped extension is a separate recursion.\\
+Time & Positive fixed rates for convergence. Sharpness quantifies over all positive rates.\\
+\bottomrule
+\end{tabularx}
+
+\head{What is checked}
+The theorem on equilibrium uniqueness concerns the no-exit-payoff game
+and includes off-path actions. With a positive floor, the claim concerns
+the division and immediate agreement. The finite model is formalized
+through its backward-induction conditions. We do not infer uniqueness
+of arbitrary strategy encodings from uniqueness of finite values.
+\lean{Domain, Axioms, Game, Profile, SPE, Stage, Deadline}
+
+\topic{Verification notes and bibliography}{Reproducing the results}
+\head{Symbolic checks}
+The library uses Lean 4.33.1 and Mathlib of the same version. The audit
+enumerates 61 named theorems, asks Lean for their elaborated signatures and
+prints the axioms on which they depend. Only propositional extensionality,
+classical choice and quotient soundness occur. All three are standard
+Lean foundations. The inventory is in \ttt{assumptions.tsv} and the
+dependency report is in \ttt{axioms.txt}.
+
+\head{Independent arithmetic}
+The standard-library Python program \ttt{verify.py} updates both proposer
+values one offer at a time, using rational arithmetic. It compares these
+values to the two-step formulas at 33,033 pairs of deadlines, including
+exit floors exactly at the threshold. It checks 22,869 joint tolerances
+and 3,904 weighted comparisons. Integer powers preserve the ordering of
+the weighted products when both weights have a common denominator.
+
+For exponential discounts the program halves each argument to $[0,1]$,
+bounds the exponential of its negative by alternating sums through degrees
+25 and 24, and squares the interval back. The share increases in $a$ and
+decreases in $b$, so opposite endpoints give rigorous share enclosures.
+All 275 interval tests use rational endpoints. The second figure is drawn
+only when both ends round to the same ordinate. These finite checks test
+the implementation independently. The universal claims rely on the proofs.
+
+\head{Rebuild}
+Run \ttt{bash build.sh} from the package root with the pinned toolchain
+and a populated Tectonic cache. This checks the library, regenerates the
+receipts and figures, typesets the paper and checks the distributed
+digests. The manuscript and figures require no external data.
+
+\medskip
+{\large\bfseries References}\par
+{\small
+Binmore, K., A. Rubinstein and A. Wolinsky (1986).
+\href{https://arielrubinstein.tau.ac.il/papers/24.pdf}{The Nash bargaining solution in economic modelling}.
+\emph{RAND Journal of Economics} 17(2), 176--188.
+
+Nash, J. F., Jr. (1950).
+\href{https://doi.org/10.2307/1907266}{The bargaining problem}.
+\emph{Econometrica} 18(2), 155--162.
+
+Rubinstein, A. (1982).
+\href{https://arielrubinstein.tau.ac.il/papers/11.pdf}{Perfect equilibrium in a bargaining model}.
+\emph{Econometrica} 50(1), 97--109.
+
+Shaked, A. and J. Sutton (1984).
+Involuntary unemployment as a perfect equilibrium in a bargaining model.
+\emph{Econometrica} 52(6), 1351--1364.
+}
+\end{document}

@@ -1,0 +1,10 @@
+PASS  33033 exact deadline pairs with exit thresholds, including equality
+PASS  22869 joint-tolerance comparisons including endpoint ties
+PASS  3904 weighted product tests by integer powers
+PASS  275 rational enclosures for the continuous-time bound
+PASS  epsilon=1/2  normalized premium=0.70370
+PASS  epsilon=1/4  normalized premium=0.83000
+PASS  epsilon=1/8  normalized premium=0.91068
+PASS  epsilon=1/16  normalized premium=0.95425
+PASS  epsilon=1/32  normalized premium=0.97685
+PASS  two deterministic TikZ figures, first binding pair n=6
